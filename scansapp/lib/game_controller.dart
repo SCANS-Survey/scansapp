@@ -7,6 +7,7 @@ class GameControllerMonitor {
 
   final StreamController<String> _pressedController =
       StreamController<String>.broadcast();
+  final Set<String> _heldButtons = {};
 
   bool _initialized = false;
   GameControllerButtonCallback? onButtonPressed;
@@ -31,9 +32,20 @@ class GameControllerMonitor {
     if (button.isEmpty) {
       return;
     }
+    if (!_heldButtons.add(button)) {
+      return;
+    }
 
     onButtonPressed?.call(button);
     _pressedController.add(button);
+  }
+
+  void releaseButton(String message) {
+    final button = _normalizeButton(message);
+    if (button.isEmpty) {
+      return;
+    }
+    _heldButtons.remove(button);
   }
 
   String _normalizeButton(String value) {

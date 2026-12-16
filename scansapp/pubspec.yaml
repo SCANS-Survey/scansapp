@@ -1,7 +1,7 @@
 name: scansapp
 description: "SCANS Observer App"
 publish_to: 'none'
-version: 0.1.2+1
+version: 0.1.4
 
 environment:
   sdk: ^3.11.5
@@ -10,17 +10,18 @@ dependencies:
   camera: ^0.12.0+1
   flutter:
     sdk: flutter
-  hashlib: ^2.3.4
+  hashlib: ^4.2.2
   mqtt_client: ^10.11.11
   udp: ^5.0.3
   shared_preferences: ^2.2.0
   wakelock_plus: ^1.6.1
   image: ^4.0.17
-  record: ^6.2.1
-  geolocator: ^13.0.1
+  record: ^7.2.0
+  geolocator: ^14.2.0
   battery_plus: ^7.1.1
   gamepads: ^0.1.10+5
   flutter_pcm_sound: ^3.3.3
+  heading_sensor: ^0.1.0
 
 dev_dependencies:
   flutter_test:

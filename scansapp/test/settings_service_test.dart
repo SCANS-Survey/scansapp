@@ -20,4 +20,19 @@ void main() {
     expect(service.getLocationAcquisitionEnabled(), isTrue);
     expect(service.getLocationAcquisitionIntervalSeconds(), 10);
   });
+
+  test('persists beep volume and resets it to the default', () async {
+    SharedPreferences.setMockInitialValues({});
+    final service = SettingsService();
+
+    await service.init();
+
+    expect(service.getBeepVolume(), 5);
+
+    await service.setBeepVolume(8);
+    expect(service.getBeepVolume(), 8);
+
+    await service.resetToDefaults();
+    expect(service.getBeepVolume(), 5);
+  });
 }

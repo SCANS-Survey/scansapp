@@ -15,18 +15,23 @@ import 'settings_dialog.dart';
 import 'settings_service.dart';
 import 'appaudio.dart';
 import 'location.dart';
+import 'heading.dart';
 import 'game_controller.dart';
 
 final settingsService = SettingsService();
 final mqttInterface = MQTTNetProt(settingsService);
+final LoggerAudio loggerAudio =
+    LoggerAudio(settingsService: settingsService, mqttInterface: mqttInterface);
 final GameControllerMonitor monitor = GameControllerMonitor(
   callback: (buttonName) {
     switch (buttonName) {
       case 'L1':
         mqttInterface.sendData('Logger/Button', 'Sighting');
+        loggerAudio.playBeep();
         break;
       case 'R1':
         mqttInterface.sendData('Logger/Button', 'Resighting');
+        loggerAudio.playBeep();
         break;
       default:
         break;
@@ -34,7 +39,7 @@ final GameControllerMonitor monitor = GameControllerMonitor(
   },
 );
 final streamController = StreamController<String>.broadcast();
-final LoggerAudio loggerAudio = LoggerAudio(settingsService: settingsService, mqttInterface: mqttInterface);
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,11 +65,19 @@ Future<void> main() async {
   loggerAudio.startAudioCapture(); // Start audio capture if enabled
 
   Gamepads.normalizedEvents.listen((event) {
-    if (event.button == GamepadButton.leftBumper && event.value > 0.0) {
-      monitor.receiveMessage('L1');
+    final String? button;
+    if (event.button == GamepadButton.leftBumper) {
+      button = 'L1';
+    } else if (event.button == GamepadButton.rightBumper) {
+      button = 'R1';
+    } else {
+      return;
     }
-    if (event.button == GamepadButton.rightBumper && event.value > 0.0) {
-      monitor.receiveMessage('R1');
+
+    if (event.value > 0.0) {
+      monitor.receiveMessage(button);
+    } else {
+      monitor.releaseButton(button);
     }
   });
 
@@ -99,6 +112,7 @@ class _HomePageState extends State<HomePage> {
   late String _deviceName;
   late bool _showCamera;
   final NmeaLocationService _locationService = NmeaLocationService();
+  final HeadingService _headingService = HeadingService();
   Timer? _locationTimer;
   bool _locationAcquisitionEnabled = false;
   int _locationAcquisitionIntervalSeconds = 5;
@@ -111,6 +125,10 @@ class _HomePageState extends State<HomePage> {
     _deviceName = settingsService.getDeviceName();
     _locationAcquisitionEnabled = settingsService.getLocationAcquisitionEnabled();
     _locationAcquisitionIntervalSeconds = settingsService.getLocationAcquisitionIntervalSeconds();
+    // startHeadingService((double heading) {
+    //   // Handle heading updates here
+    //   //print('Received heading: $heading');
+    // });
     // Keep the screen on while the app is running
     WakelockPlus.enable();
 
@@ -600,6 +618,7 @@ class ObsButton extends StatelessWidget {
 
   void _onPressed() {
     print('Button $title pressed');
+    loggerAudio.playBeep();
     mqttInterface.sendData('Logger/Button',   title);
   }
 

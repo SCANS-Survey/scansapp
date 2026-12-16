@@ -17,6 +17,7 @@ class SettingsService {
   static const bool _defaultCaptureAudio = true;
   static const bool _defaultLocationAcquisitionEnabled = false;
   static const int _defaultLocationAcquisitionIntervalSeconds = 5;
+  static const int _beepVolume = 5; // Default beep volume level (0-10)
 
   late SharedPreferences _prefs;
 
@@ -35,6 +36,15 @@ class SettingsService {
   /// Set the device name
   Future<void> setDeviceName(String name) async {
     await _prefs.setString(_nameKey, name);
+  }
+
+  int getBeepVolume() {
+    return _prefs.getInt('_beepVolume') ?? _beepVolume;
+  }
+
+  Future<void> setBeepVolume(int volume) async {
+    final sanitizedVolume = volume.clamp(0, 10);
+    await _prefs.setInt('_beepVolume', sanitizedVolume);
   }
 
   /// Get the IP address
@@ -110,5 +120,6 @@ class SettingsService {
     await _prefs.remove(_captureaudio);
     await _prefs.remove(_locationAcquisitionEnabledKey);
     await _prefs.remove(_locationAcquisitionIntervalKey);
+    await _prefs.remove('_beepVolume');
   }
 }

@@ -21,6 +21,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
   late bool _showCamera;
   late bool _captureAudio;
   late bool _locationAcquisitionEnabled;
+  late int _beepVolume;
   late TextEditingController _locationIntervalController;
 
   @override
@@ -39,6 +40,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
     _locationIntervalController = TextEditingController(
       text: widget.settingsService.getLocationAcquisitionIntervalSeconds().toString(),
     );
+    _beepVolume = widget.settingsService.getBeepVolume();
   }
 
 
@@ -82,6 +84,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
     await widget.settingsService.setCaptureAudio(_captureAudio);
     await widget.settingsService.setLocationAcquisitionEnabled(_locationAcquisitionEnabled);
     await widget.settingsService.setLocationAcquisitionIntervalSeconds(intervalValue);
+    await widget.settingsService.setBeepVolume(_beepVolume);
     if (mounted) {
       Navigator.pop(context, true);
       _showSuccessSnackBar('Settings saved successfully');
@@ -135,6 +138,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
         _captureAudio = widget.settingsService.getCaptureAudio();
         _locationAcquisitionEnabled = widget.settingsService.getLocationAcquisitionEnabled();
         _locationIntervalController.text = widget.settingsService.getLocationAcquisitionIntervalSeconds().toString();
+        setState(() => _beepVolume = widget.settingsService.getBeepVolume());
         _showSuccessSnackBar('Settings reset to defaults');
       }
     }
@@ -261,7 +265,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 controller: _portController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  hintText: '4446',
+                  hintText: '1883',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -271,8 +275,29 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   ),
                 ),
               ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Beep Volume',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  Text('$_beepVolume'),
+                ],
+              ),
+              Slider(
+                value: _beepVolume.toDouble(),
+                min: 0,
+                max: 10,
+                divisions: 10,
+                label: '$_beepVolume',
+                onChanged: (value) => setState(() => _beepVolume = value.round()),
+              ),              
               const SizedBox(height: 16),
-
               // Show camera option
               SwitchListTile(
                 title: const Text('Show camera'),
@@ -288,6 +313,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 value: _captureAudio,
                 onChanged: (value) => setState(() => _captureAudio = value),
               ),
+
               const SizedBox(height: 8),
               SwitchListTile(
                 title: const Text('Acquire Location'),
